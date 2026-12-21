@@ -30,7 +30,12 @@ runs:
         mkdir -p data/bin
 
         if [[ "${{ inputs.format }}" == "zip" ]]; then
-          unzip -o "${RUNNER_TEMP}/${ASSET_NAME}" -d "${RUNNER_TEMP}/scrcpy-extracted"
+          # Windows runners' Git Bash no longer ships unzip; 7z is preinstalled there.
+          if command -v unzip >/dev/null 2>&1; then
+            unzip -o "${RUNNER_TEMP}/${ASSET_NAME}" -d "${RUNNER_TEMP}/scrcpy-extracted"
+          else
+            7z x -y "${RUNNER_TEMP}/${ASSET_NAME}" -o"${RUNNER_TEMP}/scrcpy-extracted"
+          fi
         else
           mkdir -p "${RUNNER_TEMP}/scrcpy-extracted"
           tar -xzf "${RUNNER_TEMP}/${ASSET_NAME}" -C "${RUNNER_TEMP}/scrcpy-extracted"
